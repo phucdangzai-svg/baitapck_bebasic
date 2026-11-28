@@ -20,7 +20,7 @@ const checkId = (id) => {
   return orderId;
 };
 
-// lấy đơn kèm danh sách sản phẩm trong đơn
+// lấy danh sách sản phẩm trong một đơn hàng
 const getOrderWithItems = async (orderId) => {
   const order = await orderRepo.getOrderById(orderId);
   if (!order) {
@@ -32,7 +32,6 @@ const getOrderWithItems = async (orderId) => {
 };
 
 export const createOrder = async (userId, data) => {
-  // 1. kiểm tra thông tin chung
   const errors = [];
 
   if (
@@ -62,7 +61,6 @@ export const createOrder = async (userId, data) => {
     throw createError(400, "Dữ liệu không hợp lệ", errors);
   }
 
-  // 2. kiểm tra từng sản phẩm, lấy giá từ DB, tính tổng tiền
   const orderItems = [];
   let totalAmount = 0;
 
@@ -102,7 +100,6 @@ export const createOrder = async (userId, data) => {
     });
   }
 
-  // 3. lưu đơn (repository lo transaction và trừ kho)
   const orderId = await orderRepo.createOrder(
     {
       userId: userId,
@@ -116,7 +113,7 @@ export const createOrder = async (userId, data) => {
 
   return await getOrderWithItems(orderId);
 };
-
+// Lấy tất cả đơn của 1 khách
 export const getAllOrderByUserId = async (userId) => {
   return await orderRepo.getAllOrderByUserId(userId);
 };
@@ -163,6 +160,72 @@ export const updateOrderStatus = async (id, status) => {
   } else {
     await orderRepo.updateOrderStatus(orderId, status);
   }
+
+  return await getOrderWithItems(orderId);
+};
+export const updateOrderInfo = async (id, data, user) => {
+  const orderId = checkId(id);
+
+  const order = await orderRepo.getOrderById(orderId);
+  if (!order) {
+    throw createError(404, "Không tìm thấy đơn hàng");
+  }
+
+  // chỉ chủ đơn hoặc Admin được sửa
+  if (user.role !== "ADMIN" && order.user_id !== user.id) {
+    throw createError(403, "Bạn không có quyền sửa đơn hàng này");
+  }
+
+  // chỉ sửa được khi đơn còn PENDING
+  if (order.status !== "PENDING") {
+    throw createError(
+      400,
+      `Không thể sửa đơn đang ở trạng thái ${order.status}`,
+    );
+  }
+
+  if (
+    data.shippingAddress === undefined &&
+    data.receiverPhone === undefined &&
+    data.note === undefined
+  ) {
+    throw createError(
+      400,
+      "Cần gửi địa chỉ, số điện thoại hoặc ghi chú để cập nhật",
+    );
+  }
+
+  let shippingAddress = order.shipping_address;
+  let receiverPhone = order.receiver_phone;
+  let note = order.note;
+  if (data.shippingAddress !== undefined)
+    shippingAddress = data.shippingAddress;
+  if (data.receiverPhone !== undefined) receiverPhone = data.receiverPhone;
+  if (data.note !== undefined) note = data.note;
+
+  const errors = [];
+  if (
+    typeof shippingAddress !== "string" ||
+    shippingAddress.trim() === "" ||
+    shippingAddress.length > 255
+  ) {
+    errors.push("Địa chỉ giao hàng là bắt buộc (tối đa 255 ký tự)");
+  }
+  if (typeof receiverPhone !== "string" || !/^\d{9,11}$/.test(receiverPhone)) {
+    errors.push("Số điện thoại người nhận phải gồm 9 đến 11 chữ số");
+  }
+  if (note !== null && (typeof note !== "string" || note.length > 255)) {
+    errors.push("Ghi chú phải là chuỗi tối đa 255 ký tự");
+  }
+  if (errors.length > 0) {
+    throw createError(400, "Dữ liệu không hợp lệ", errors);
+  }
+
+  await orderRepo.updateOrderInfo(orderId, {
+    shippingAddress: shippingAddress.trim(),
+    receiverPhone: receiverPhone,
+    note: note || null,
+  });
 
   return await getOrderWithItems(orderId);
 };

@@ -36,7 +36,3 @@ export const logout = async (req, res, next) => {
     next(error);
   }
 };
-
-export const me = (req, res) => {
-  sendSuccess(res, req.user, "OK");
-};

@@ -7,7 +7,6 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// đẩy ảnh (dạng buffer trong RAM) lên Cloudinary, trả về kết quả có secure_url và public_id
 export const uploadImageToCloud = (buffer) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -23,7 +22,7 @@ export const uploadImageToCloud = (buffer) => {
   });
 };
 
-// xóa ảnh trên Cloudinary, lỗi thì chỉ ghi log, không làm hỏng request
+//xóa ảnh cũ trên Cloudinary khi Admin cập nhật ảnh mới cho sản phẩm
 export const deleteImageFromCloud = async (publicId) => {
   try {
     await cloudinary.uploader.destroy(publicId);

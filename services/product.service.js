@@ -165,7 +165,6 @@ export const updateProductImage = async (id, file) => {
       result.public_id,
     );
   } catch (error) {
-    // lưu DB lỗi thì xóa ảnh vừa upload, tránh để ảnh mồ côi trên Cloudinary
     await deleteImageFromCloud(result.public_id);
     throw error;
   }

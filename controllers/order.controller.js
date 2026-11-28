@@ -9,7 +9,7 @@ export const createOrder = async (req, res, next) => {
     next(error);
   }
 };
-
+// Lấy tất cả đơn của 1 khách
 export const getAllOrderByUserId = async (req, res, next) => {
   try {
     const orders = await orderService.getAllOrderByUserId(req.user.id);
@@ -44,6 +44,18 @@ export const updateOrderStatus = async (req, res, next) => {
       req.body.status,
     );
     sendSuccess(res, order, "Cập nhật trạng thái đơn hàng thành công");
+  } catch (error) {
+    next(error);
+  }
+};
+export const updateOrderInfo = async (req, res, next) => {
+  try {
+    const order = await orderService.updateOrderInfo(
+      req.params.id,
+      req.body,
+      req.user,
+    );
+    sendSuccess(res, order, "Cập nhật thông tin đơn hàng thành công");
   } catch (error) {
     next(error);
   }

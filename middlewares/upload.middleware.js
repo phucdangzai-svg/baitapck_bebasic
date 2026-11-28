@@ -7,6 +7,7 @@ const ALLOWED_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 const MAX_SIZE = 2 * 1024 * 1024; // 2MB
 
 const fileFilter = (req, file, cb) => {
+  // Lấy đuôi
   const ext = path.extname(file.originalname).toLowerCase();
 
   if (!ALLOWED_TYPES.includes(file.mimetype) || !ALLOWED_EXT.includes(ext)) {

@@ -111,6 +111,7 @@ export const cancelOrder = async (id) => {
     conn.release();
   }
 };
+// Lấy danh sách sản phẩm trong một đơn hàng
 export const getOrderItemByOrderId = async (orderId) => {
   const [rows] = await pool.query(
     `SELECT oi.id, oi.product_id, p.name AS product_name, oi.quantity, oi.price
@@ -120,4 +121,11 @@ export const getOrderItemByOrderId = async (orderId) => {
     [orderId],
   );
   return rows;
+};
+// Cho phép khách sửa thông tin giao hàng
+export const updateOrderInfo = async (id, order) => {
+  await pool.query(
+    "UPDATE orders SET shipping_address = ?, receiver_phone = ?, note = ? WHERE id = ? AND status = 'PENDING'",
+    [order.shippingAddress, order.receiverPhone, order.note, id],
+  );
 };

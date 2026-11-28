@@ -9,6 +9,7 @@ router.post("/", authenticate, orderController.createOrder);
 router.get("/my", authenticate, orderController.getAllOrderByUserId);
 router.get("/", adminOnly, orderController.getAllOrder);
 router.get("/:id", authenticate, orderController.getOrderById);
+router.put("/:id", authenticate, orderController.updateOrderInfo);
 router.patch("/:id/status", adminOnly, orderController.updateOrderStatus);
 
 export default router;

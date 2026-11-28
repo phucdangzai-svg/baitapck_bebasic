@@ -30,3 +30,16 @@ export const updateUser = async (id, user) => {
     id,
   ]);
 };
+export const getAllUser = async () => {
+  const [rows] = await pool.query(
+    "SELECT id, full_name, email, phone, role, created_at, updated_at FROM users ORDER BY id",
+  );
+  return rows;
+};
+
+export const updateUserByAdmin = async (id, user) => {
+  await pool.query(
+    "UPDATE users SET full_name = ?, phone = ?, role = ? WHERE id = ?",
+    [user.fullName, user.phone, user.role, id],
+  );
+};
